@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Basket Dash</title>
+  <style>
+    :root{
+      --bp:#111111;--card:#0b1b2b; --accent:#FFB22C ; --muted:#F7F7F7 ; font-weight: bold;
+      --panel:#071a2a;
+    }
+
+    *{box-sizing:border-box;font-family:Inter,system-ui,Roboto,'Noto Sans',sans-serif}
+   body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+body::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: url("picture/Gemini_Generated_Image_iijf63iijf63iijf.png") no-repeat center center;
+  background-size: cover;
+  filter: blur(5px);     
+  transform: scale(1.1); 
+  z-index: -1;           
+}
+
+  .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;            
+}
+
+  .credit {
+  text-align: right;
+  font-size: 14px;
+  margin-top: 12px;
+  color: #f1e5d1; /* ปรับสีได้ */
+  font-style: italic;
+}
+
+
+    .wrap{width:1000px;max-width:100%;display:grid;grid-template-columns:1fr 340px;gap:18px;position:relative}
+   .card {
+  background: #854836; /* saddlebrown */
+  padding: 16px;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(60, 30, 10, 0.6);
+  color: #fff8dc;
+}
+
+.card-img {
+  width: 80px;   /* ขนาดรูป */
+  height: auto;   /* รักษาสัดส่วน */
+}
+
+   #gameCanvas {
+  width: 100%;
+  height: 560px;
+  border-radius: 8px;
+  background: url("picture/wallpaper canvas.png") no-repeat center center;
+  background-size: cover;
+  display: block;
+}
+
+    .controls{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+    button{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;color:#012;font-weight:800;cursor:pointer;border: 2px solid #FFB22C}
+    button:hover {
+      color: #fff;
+  background-color: transparent;
+  border: 2px solid white;
+}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted) ;border: 2px solid white}
+    button.ghost:hover {
+      color: #FFB22C;
+  background-color: transparent;
+  border: 2px solid #FFB22C;
+    }
+    .panel{display:flex;flex-direction:column;gap:10px}
+    .right{display:flex;flex-direction:column;gap:12px}
+    video, canvas#tm-cam{width:100%;border-radius:8px;background:#000}
+    .small{font-size:13px;color:var(--muted)}
+    .score{font-size:28px;font-weight:800}
+    .hint{font-size:13px;color:var(--muted);line-height:1.4}
+    .stat{display:flex;justify-content:space-between;align-items:center}
+    #gameOverMsg, #startScreen {
+      position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      background:rgb(79, 32, 13 ,0.85);padding:20px 30px;border-radius:12px;
+      color:#fff;font-size:22px;display:none;text-align:center;z-index:20;
+    }
+    #startScreen{display:flex;flex-direction:column;gap:12px;align-items:center}
+    .fa-right-long ,.fa-left-long {
+      color: #FFB22C;
+    }
+    #webcam {
+  width: 232px;
+  height: 232px;
+  border: 3px solid #d4a373;     /* ทองน้ำตาลอ่อน */
+  box-shadow: 0 0 20px rgba(0,0,0,0.4);
+  object-fit: cover;          /* ครอบภาพให้พอดี */
+    }
+
+/* ✅ ปรับขนาดทุกส่วนให้พอดีกับมือถือ โดยไม่เปลี่ยน layout */
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    transform: scale(0.85);            /* ย่อขนาดลงเล็กน้อย */
+    transform-origin: top center;
+  }
+
+  /* 🎮 ปรับ canvas ให้พอดี */
+  #gameCanvas {
+    width: 100%;
+    height: auto;
+    max-width: 95vw;
+    max-height: 60vh;
+    border-radius: 10px;
+    background-size: cover;            /* ให้พื้นหลังพอดี */
+    background-position: center;
+  }
+
+  /* 📷 ปรับกล้องให้ขนาดพอดี */
+  #webcam {
+    width: 220px;
+    height: 180px;
+    border-radius: 18px;
+    border: 3px solid #d4a373;
+    object-fit: cover;
+  }
+
+  /* 🧱 ปรับการ์ดให้ดูไม่อึดอัด */
+  .card {
+    padding: 10px;
+    border-radius: 10px;
+    width: auto;
+  }
+
+  /* 🕹 ปุ่มเล็กลงเล็กน้อย */
+  button {
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+
+  /* 🏁 ปรับหน้าจอเริ่มเกมให้พอดี */
+  #startScreen, #gameOverMsg {
+    transform: scale(0.85);
+    transform-origin: center;
+    width: 90%;
+    max-width: 360px;
+    padding: 20px;
+    font-size: 18px;
+  }
+
+  /* 🌄 ปรับพื้นหลังทั้งหน้าให้เต็มพอดีจอ */
+  body {
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed;
+  }
+
+  .credit {
+    font-size: 12px;
+  }
+}
+
+
+#rotateNotice {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff8dc;
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  flex-direction: column;  /* 👈 จัดเรียงแนวตั้ง (รูปบน ข้อความล่าง) */
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+#rotateNotice img {
+  margin-bottom: 20px;
+  filter: brightness(0) saturate(100%) invert(69%) sepia(83%) saturate(1650%) hue-rotate(355deg) brightness(101%) contrast(101%);
+  animation: rotateHint 2s ease-in-out infinite;
+}
+
+/* หมุนเบา ๆ วนไปมา */
+@keyframes rotateHint {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(-5deg); }
+}
+
+
+
+@media (orientation: portrait) {
+  #rotateNotice {
+    display: flex;
+  }
+}
+
+#rotateNotice img {
+  margin-bottom: 20px;  /* ระยะห่างระหว่างรูปกับข้อความ */
+}
+
+
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- favicon แบบ SVG -->
+<link rel="icon" type="image/svg+xml" href="picture/Logogame.svg">
+
+<!-- fallback สำหรับเบราว์เซอร์ที่ไม่รองรับ SVG -->
+<link rel="icon" type="image/png" href="picture/Logogame.png">
+<link rel="shortcut icon" href="picture/favicon.ico">
+
+
+</head>
+<body>
+  
+  <div id="rotateNotice">
+  <img width="100" height="100"
+       src="https://img.icons8.com/ios-filled/100/rotate-screen.png"
+       alt="rotate-screen"/>
+  <div>กรุณาหมุนจอเป็นแนวนอน <br>เพื่อเล่นได้เต็มหน้าจอ</div>
+</div>
+
+
+
+  <div class="wrap">
+    <div class="card">
+      <canvas id="gameCanvas" width="800" height="560"></canvas>
+
+      <!-- Start Screen -->
+      <div id="startScreen">
+        <div class="h2">🐔 Basket Dash 🥚</div>
+        <div>เก็บไข่ไก่ให้ได้มากที่สุดภายใน 30 วินาที</div>
+        <div style="color: #FFB22C;">*ถ้าตะกร้าไม่เคลื่อนลองขยับออกห่างกล้อง</div>
+        <button id="enterGameBtn">เริ่มเกม</button>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="gameOverMsg">
+        <div id="gameOverText">Game Over</div>
+        <div style="margin:12px 0">เก่งมาก!!</div>
+        <button id="restartBtn">เล่นอีกครั้ง</button>
+      </div>
+
+      <div class="controls">
+        <button id="startCamBtn">เปิดกล้อง</button>
+        <button id="startGameBtn" class="ghost">เริ่มเกม</button>
+        <button id="stopGameBtn" class="ghost">หยุดเกม</button>
+        <div style="flex:1"></div>
+        <div id="camStatus" class="small">กล้อง: ❌ ปิดอยู่</div>
+      </div>
+      
+    </div>
+
+    <div class="card right">
+      <div class="panel">
+        <div class="card-header">
+        <img src="picture/Logogame.png" alt="Egg" class="card-img">
+        <div class="credit">By Siraphat Imjai</div>
+        </div>
+        <div class="stat"><div class="small">คะแนน (Score)</div><div id="score" class="score">0</div></div>
+        <div class="stat"><div class="small">พลาด (Missed)</div><div id="missed" class="small">0</div></div>
+        <div class="stat"><div class="small">เวลา (Time)</div><div id="timeLeft" class="small">30</div></div>
+        <div class="stat"><div class="small">🏆 High Score</div><div id="highScore" class="small">0</div></div>
+        <div class="small">ระดับความไวการเคลื่อนของตะกร้า (speed)</div>
+        <input id="moveSpeed" type="range" min="3" max="18" value="8">
+      </div>
+
+      <div class="panel">
+        <div class="small">กล้องของคุณ(*ควรเล่นในที่ที่มีแสงสว่างเพียงพอ)</div>
+        <div id="webcam"></div>
+      </div>
+      <div style="margin-top:8px" class="hint">
+        * วิธีการเล่น <br>
+        ยกมือซ้ายเพื่อให้ตะกร้าเคลื่อนที่ไปทางซ้าย <i class="fa-solid fa-left-long"></i><br>
+        ยกมือขวาเพื่อให้ตะกร้าเคลื่อนที่ไปทางขวา <i class="fa-solid fa-right-long"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- TensorFlow.js -->
+ <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
+
+  <script>
+  const startCamBtn = document.getElementById('startCamBtn');
+  const startGameBtn = document.getElementById('startGameBtn');
+  const stopGameBtn = document.getElementById('stopGameBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const enterGameBtn = document.getElementById('enterGameBtn');
+  const startScreen = document.getElementById('startScreen');
+  const gameOverMsg = document.getElementById('gameOverMsg');
+  const gameOverText = document.getElementById('gameOverText');
+  const camStatus = document.getElementById('camStatus');
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const missedEl = document.getElementById('missed');
+  const timeEl = document.getElementById('timeLeft');
+  const highScoreEl = document.getElementById('highScore');
+  const speedInput = document.getElementById('moveSpeed');
+  
+
+  // เสียง effect
+  const coinSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_57e13f2298.mp3?filename=coin-collect-1.wav");
+  const missSound = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_dad1c9e8f6.mp3?filename=error-126627.mp3");
+
+  // Teachable Machine
+  const URL = "https://teachablemachine.withgoogle.com/models/g0e_s52VW/"; 
+  let model, webcam, maxPredictions, posenet;
+  let camOn = false;
+  let light = false;
+
+
+  async function initTM() {
+    const modelURL = URL + "model.json";
+    const metadataURL = URL + "metadata.json";
+    model = await tmPose.load(modelURL, metadataURL);
+    maxPredictions = model.getTotalClasses();
+
+    // ✅ ใช้ 224x224 และ flip=true
+    webcam = new tmPose.Webcam(224, 224, true);
+    await webcam.setup();
+    await webcam.play();
+    document.getElementById("webcam").appendChild(webcam.canvas);
+    camOn = true;
+    camStatus.textContent = "กล้อง: ✅ เปิดแล้ว";
+    startCamBtn.textContent = 'ปิดกล้อง';
+    window.requestAnimationFrame(loopTM);
+  }
+
+  function stopTM(){
+    if(webcam){ webcam.stop(); document.getElementById("webcam").innerHTML=""; }
+    camOn = false;
+    camStatus.textContent = "กล้อง: ❌ ปิดอยู่";
+    startCamBtn.textContent = 'เปิดกล้อง';
+  }
+
+  startCamBtn.addEventListener('click', async ()=>{
+    if(!camOn){ await initTM(); }
+    else { stopTM(); }
+  });
+
+  let moveLeft = false;
+  let moveRight = false;
+
+  async function loopTM(){
+    if(camOn){
+      webcam.update();
+      await predict();
+      window.requestAnimationFrame(loopTM);
+    }
+  }
+
+  async function predict(){
+    const { pose, posenetOutput } = await model.estimatePose(webcam.canvas);
+const prediction = await model.predict(posenetOutput);
+
+if (pose) {
+  const ctx2 = webcam.canvas.getContext("2d");
+  ctx2.drawImage(webcam.canvas, 0, 0);
+  tmPose.drawKeypoints(pose.keypoints, 0.5, ctx2);
+  tmPose.drawSkeleton(pose.keypoints, 0.5, ctx2);
+}
+
+
+
+    // ✅ Debug log
+    prediction.forEach(p => {
+      console.log(`${p.className}: ${p.probability.toFixed(2)}`);
+    });
+
+    let best = prediction.reduce((a, b) => a.probability > b.probability ? a : b);
+
+    moveLeft = false;
+    moveRight = false;
+
+    if(best.className === "Left") {
+      moveLeft = true;
+    } else if(best.className === "Right") {
+      moveRight = true;
+    }
+    // ถ้าฝั่งกลับกัน ลองสลับตรงนี้:
+    // if(best.className === "Left") { moveRight = true; }
+    // else if(best.className === "Right") { moveLeft = true; }
+  }
+
+  // ----------------- GAME ------------------
+  const GAME_W = canvas.width;
+  const GAME_H = canvas.height;
+  let running = false;
+  let coins = [];
+  let spawnTimer = 0;
+  let score = 0;
+  let missed = 0;
+  let gameTime = 30;
+  let timerInterval;
+
+  const box = { x: GAME_W/2 - 50, y: GAME_H - 80, w: 120, h: 36 };
+  let targetX = box.x;
+  const smoothing = 0.18;
+
+  let highScore = localStorage.getItem("highScore") || 0;
+  highScoreEl.textContent = highScore;
+
+  function spawnCoin(){
+    const radius = 12 + Math.random()*10;
+    const x = 30 + Math.random()*(GAME_W - 30);
+    const speed = 1.2 + Math.random()*2.5 + Math.min(2.5, score*0.06);
+    coins.push({ x, y: -20, r: radius, speed });
+  }
+
+  function updateGame(){
+    const manualSpeed = parseFloat(speedInput.value);
+    if(moveLeft && !moveRight){
+      targetX = Math.max(0, box.x - manualSpeed*3);
+    } else if(moveRight && !moveLeft){
+      targetX = Math.min(GAME_W - box.w, box.x + manualSpeed*3);
+    }
+    box.x += (targetX - box.x) * smoothing;
+
+    spawnTimer++;
+    if(spawnTimer > 45){ spawnTimer = 0; spawnCoin(); }
+
+    for(let i=coins.length-1; i>=0; i--){
+      const c = coins[i];
+      c.y += c.speed;
+      if(c.y + c.r >= box.y && c.y - c.r <= box.y + box.h){
+        if(c.x >= box.x - c.r && c.x <= box.x + box.w + c.r){
+          score++;
+          document.getElementById("collectSound").play(); // 🔊 เล่นเสียง collect
+          light = true; // 💡 เปิดเอฟเฟกต์แสง
+          setTimeout(() => light = false, 200); // ปิดแสงหลัง 0.2 วิ
+          coinSound.play();
+          coins.splice(i,1);
+          scoreEl.textContent = score;
+          continue;
+        }
+      }
+      if(c.y - c.r > GAME_H){
+        missed++;
+        missSound.play();
+        missedEl.textContent = missed;
+        coins.splice(i,1);
+      }
+    }
+  }
+
+  function renderGame(){
+  ctx.clearRect(0,0,GAME_W,GAME_H);
+  const g = ctx.createLinearGradient(0,0,0,GAME_H);
+  g.addColorStop(0,'#042f36'); g.addColorStop(1,'#031820');
+  ctx.fillStyle = g; 
+  ctx.fillRect(0,0,GAME_W,GAME_H);
+
+   const bgImg = new Image();
+  bgImg.src = "picture/wallpaper canvas.png";
+  ctx.drawImage(bgImg, 0, 0, GAME_W, GAME_H);
+
+  ctx.save();
+  ctx.filter = "blur(2px)";
+  ctx.drawImage(bgImg, 0, 0, GAME_W, GAME_H);
+  ctx.restore();
+
+  // วาดไข่แทนเหรียญ
+  for(const c of coins){
+    ctx.font = `${c.r * 2}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🥚", c.x, c.y);
+  }
+
+  // วาดตะกร้าเป็น emoji
+ctx.font = `${box.h * 1.5}px Arial`;
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillText("🧺", box.x + box.w/2, box.y + box.h/2);
+
+  // 🌟 เอฟเฟกต์แสงสีทองจางๆ ตอนเก็บไข่
+if (light) {
+  const gradient = ctx.createRadialGradient(
+    box.x + box.w / 2, box.y + box.h / 2, 0,
+    box.x + box.w / 2, box.y + box.h / 2, 80
+  );
+  gradient.addColorStop(0, "rgba(255, 223, 100, 0.6)"); // สีทองกลาง
+  gradient.addColorStop(1, "rgba(255, 223, 100, 0)");   // ขอบโปร่งใส
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(box.x + box.w / 2, box.y + box.h / 2, 80, 0, Math.PI * 2);
+  ctx.fill();
+}
+}
+
+
+  function loop(){
+    if(running){
+      updateGame();
+      renderGame();
+      requestAnimationFrame(loop);
+    }
+  }
+
+  function gameOver(){
+    running = false;
+    clearInterval(timerInterval);
+    gameOverMsg.style.display = "block";
+    gameOverText.textContent = `หมดเวลา! คุณทำได้ ${score} คะแนน!!`;
+    if(score > highScore){
+      highScore = score;
+      localStorage.setItem("highScore", highScore);
+      highScoreEl.textContent = highScore;
+      gameOverText.textContent += "New High Score!";
+    }
+  }
+
+  restartBtn.addEventListener("click", ()=>{
+    gameOverMsg.style.display = "none";
+    startGame();
+  });
+
+  function startGame(){
+    if(!camOn){
+      alert('โปรดเปิดกล้องก่อนเริ่มเกม (คลิก "เปิดกล้อง")');
+      return;
+    }
+    coins = []; spawnTimer = 0; score = 0; missed = 0;
+    box.x = GAME_W/2 - box.w/2;
+    scoreEl.textContent = score; missedEl.textContent = missed;
+    running = true;
+    gameTime = 30;
+    timeEl.textContent = gameTime;
+    clearInterval(timerInterval);
+    timerInterval = setInterval(()=>{
+      gameTime--;
+      timeEl.textContent = gameTime;
+      if(gameTime <= 0){ gameOver(); }
+    },1000);
+    loop();
+    startGameBtn.textContent = 'กำลังเล่น...';
+  }
+
+  startGameBtn.addEventListener('click', startGame);
+
+  stopGameBtn.addEventListener('click', ()=>{
+    running = false;
+    clearInterval(timerInterval);
+    startGameBtn.textContent = 'เริ่มเกม';
+  });
+
+  enterGameBtn.addEventListener('click', ()=>{
+    startScreen.style.display = "none";
+  });
+  </script>
+  <audio id="collectSound" src="sounds/collect.mp3" preload="auto"></audio>
+</body>
+</html>
