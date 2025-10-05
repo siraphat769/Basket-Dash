@@ -219,12 +219,15 @@ body::before {
 
   </style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- favicon แบบ SVG -->
-<link rel="icon" type="image/svg+xml" href="picture/Logogame.svg">
+<!-- ✅ Favicon แบบ SVG (สำหรับเบราว์เซอร์สมัยใหม่) -->
+<link rel="icon" type="image/svg+xml" href="picture/Logogame.svg" />
 
-<!-- fallback สำหรับเบราว์เซอร์ที่ไม่รองรับ SVG -->
-<link rel="icon" type="image/png" href="picture/Logogame.png">
-<link rel="shortcut icon" href="picture/favicon.ico">
+<!-- ✅ Fallback สำหรับเบราว์เซอร์ที่ไม่รองรับ SVG -->
+<link rel="icon" type="image/png" sizes="32x32" href="picture/Logogame.png" />
+<link rel="shortcut icon" type="image/x-icon" href="picture/favicon.ico" />
+
+<!-- ✅ รองรับ iPhone/iPad (iOS Safari) -->
+<link rel="apple-touch-icon" href="picture/Logogame.png" />
 
 
 </head>
@@ -315,6 +318,11 @@ body::before {
   const timeEl = document.getElementById('timeLeft');
   const highScoreEl = document.getElementById('highScore');
   const speedInput = document.getElementById('moveSpeed');
+  const eggImg = new Image();
+eggImg.src = "picture/egg.png"; // ใช้ภาพไข่
+const basketImg = new Image();
+basketImg.src = "picture/basket.png"; // ใช้ภาพตะกร้า
+
   
 
   // เสียง effect
@@ -478,19 +486,21 @@ if (pose) {
   ctx.drawImage(bgImg, 0, 0, GAME_W, GAME_H);
   ctx.restore();
 
-  // วาดไข่แทนเหรียญ
-  for(const c of coins){
-    ctx.font = `${c.r * 2}px Arial`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("🥚", c.x, c.y);
-  }
+ // วาดไข่แทนเหรียญ
+for (const c of coins) {
+  ctx.drawImage(eggImg, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+}
 
-  // วาดตะกร้าเป็น emoji
-ctx.font = `${box.h * 1.5}px Arial`;
-ctx.textAlign = "center";
-ctx.textBaseline = "middle";
-ctx.fillText("🧺", box.x + box.w/2, box.y + box.h/2);
+// วาดตะกร้าแทน emoji
+const basketWidth = box.w;
+const basketHeight = box.h * 1.5;
+ctx.drawImage(
+  basketImg,
+  box.x + box.w / 2 - basketWidth / 2,
+  box.y + box.h / 2 - basketHeight / 2,
+  basketWidth,
+  basketHeight
+);
 
   // 🌟 เอฟเฟกต์แสงสีทองจางๆ ตอนเก็บไข่
 if (light) {
